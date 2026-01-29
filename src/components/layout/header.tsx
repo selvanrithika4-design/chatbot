@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Logo } from '@/components/icons';
-import { Lightbulb, Search, User } from 'lucide-react';
+import { Lightbulb, MessageCircle, Search, User } from 'lucide-react';
 import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 
@@ -53,6 +53,12 @@ export function Header() {
               className="transition-colors hover:text-foreground/80 text-foreground/60"
             >
               <Lightbulb className="inline-block h-4 w-4 mr-1" /> AI Match
+            </Link>
+            <Link
+              href="/chat"
+              className="transition-colors hover:text-foreground/80 text-foreground/60"
+            >
+              <MessageCircle className="inline-block h-4 w-4 mr-1" /> Chat
             </Link>
           </nav>
         </div>
