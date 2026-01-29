@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "tutor-1",
+      "description": "Friendly female tutor smiling",
+      "imageUrl": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3b21hbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc2OTYzMjI1MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman portrait"
+    },
+    {
+      "id": "tutor-2",
+      "description": "Male tutor in a library",
+      "imageUrl": "https://images.unsplash.com/photo-1624395213043-fa2e123b2656?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3Njk2MjcxNjZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "tutor-3",
+      "description": "Tutor teaching online",
+      "imageUrl": "https://images.unsplash.com/photo-1669608200997-23a98a5e5ee9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjB0ZWFjaGluZ3xlbnwwfHx8fDE3Njk2ODE2ODd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person teaching"
+    },
+    {
+      "id": "tutor-4",
+      "description": "Science tutor in a lab coat",
+      "imageUrl": "https://images.unsplash.com/photo-1582719471137-c3967ffb1c42?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzY2llbnRpc3R8ZW58MHx8fHwxNzY5NjgxNjg3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "scientist"
+    },
+    {
+      "id": "tutor-5",
+      "description": "Music tutor with a guitar",
+      "imageUrl": "https://images.unsplash.com/photo-1597656370793-12900b6d9a28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtdXNpY2lhbnxlbnwwfHx8fDE3Njk2ODE2ODd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "musician"
+    },
+    {
+      "id": "tutor-6",
+      "description": "Art tutor in a studio",
+      "imageUrl": "https://images.unsplash.com/photo-1593382067395-ace3045a1547?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhcnRpc3R8ZW58MHx8fHwxNzY5NjgxNjg3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "artist"
+    },
+    {
+      "id": "student-1",
+      "description": "A smiling student",
+      "imageUrl": "https://images.unsplash.com/photo-1623605931891-d5b95ee98459?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBzbWlsaW5nfGVufDB8fHx8MTc2OTYwMzc3NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person smiling"
+    },
+    {
+      "id": "student-2",
+      "description": "A focused student",
+      "imageUrl": "https://images.unsplash.com/photo-1530071698688-1e4c30e1ea52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjB0aGlua2luZ3xlbnwwfHx8fDE3Njk2NDQ3MDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person thinking"
+    },
+    {
+      "id": "student-3",
+      "description": "A happy student",
+      "imageUrl": "https://images.unsplash.com/photo-1605381942640-0a262ce59788?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cGVyc29uJTIwaGFwcHl8ZW58MHx8fHwxNzY5NjIyNTk4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person happy"
+    }
+  ]
 }
