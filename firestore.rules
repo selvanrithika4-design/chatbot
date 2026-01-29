@@ -1,0 +1,125 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model. All data
+ * directly related to a user (their profile, sessions, reviews) is stored in a
+ * private data tree under `/users/{userId}`. Access to this tree is restricted
+ * to the authenticated user whose UID matches the `{userId}` in the path. This
+ * ensures strong data privacy and isolation.
+ *
+ * Data Structure: The data is organized into a primary `/users/{userId}` collection
+ * which contains user-specific subcollections for `sessions` and `reviews`. A
+ * separate top-level collection, `/tutorProfiles`, is used for publicly-readable
+ * tutor information, separating public and private data for security and performance.
+ *
+ * Key Security Decisions:
+ * - User Enumeration is Disallowed: Listing the top-level `/users` collection is
+ *   explicitly forbidden to prevent attackers from discovering a list of all users.
+ * - Public Reads for Discovery: The `/tutorProfiles` collection is publicly readable,
+ *   allowing any user (authenticated or not) to browse and find tutors.
+ * - Owner-Only Writes: All write operations (create, update, delete) are strictly
+ *   limited. A user can only modify their own data. For tutor profiles, writes are
+ *   controlled by a denormalized `userProfileId` field, linking the public profile
+ *   to a specific user account.
+ *
+ * Denormalization for Authorization: To create performant and secure rules,
+ * authorization data is denormalized. For example, `tutorProfiles` contain a
+ * `userProfileId` field, and `sessions` contain a `studentId`. This avoids slow and
+ * costly `get()` calls in rules, ensuring that authorization decisions can be made
+ * directly from the document being accessed and the user's authentication token.
+ *
+ * Structural Segregation: Private user data (`/users/{userId}`) is structurally
+ * segregated from public data (`/tutorProfiles`). This is a best practice that
+ * simplifies rules, improves query performance, and enhances security by preventing
+ * accidental exposure of private data in public list operations.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions to promote readable, reusable logic.
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the foundation of the user-ownership model.
+     * @param userId The user ID to check against the request's auth UID.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership AND ensures the document already exists.
+     * This is critical for preventing modification of non-existent documents.
+     * @param userId The user ID to check for ownership.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Rules for a user's own profile document.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own profile document, e.g., POST /users/abc-123 with auth.uid = 'abc-123'.
+     * @deny (get) A user trying to read another user's profile, e.g., GET /users/xyz-456 with auth.uid = 'abc-123'.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // CRITICAL: Prevents listing all users in the application.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for a user's tutoring sessions.
+       * @path /users/{userId}/sessions/{sessionId}
+       * @allow (create) The user creating a session for themselves, e.g., POST /users/abc-123/sessions/sess-1 with auth.uid = 'abc-123'.
+       * @deny (list) Another user trying to list sessions, e.g., GET /users/xyz-456/sessions with auth.uid = 'abc-123'.
+       * @principle Enforces that a user can only manage sessions within their own data scope.
+       */
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Rules for reviews written by a user.
+       * @path /users/{userId}/reviews/{reviewId}
+       * @allow (get) The user reading a review they wrote, e.g., GET /users/abc-123/reviews/rev-1 with auth.uid = 'abc-123'.
+       * @deny (delete) Another user trying to delete someone else's review, e.g., DELETE /users/xyz-456/reviews/rev-2 with auth.uid = 'abc-123'.
+       * @principle Enforces that a user can only manage reviews they have personally written.
+       */
+      match /reviews/{reviewId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Rules for publicly discoverable tutor profiles.
+     * @path /tutorProfiles/{tutorProfileId}
+     * @allow (list) Any client (even unauthenticated) listing all tutor profiles to browse them.
+     * @deny (create) A user trying to create a tutor profile for someone else, e.g., POST /tutorProfiles/tp-1 with auth.uid = 'abc-123' and request data `userProfileId: 'xyz-456'`.
+     * @principle Implements a "Public Read with Owner-Only Writes" pattern, essential for marketplace or directory features.
+     */
+    match /tutorProfiles/{tutorProfileId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && request.resource.data.userProfileId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userProfileId) && request.resource.data.userProfileId == resource.data.userProfileId;
+      allow delete: if isExistingOwner(resource.data.userProfileId);
+    }
+  }
+}

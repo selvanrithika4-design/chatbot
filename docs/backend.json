@@ -1,0 +1,264 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile in the TutorLink application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "isTutor": {
+          "type": "boolean",
+          "description": "Indicates whether the user is a tutor."
+        },
+        "profileImageUrl": {
+          "type": "string",
+          "description": "URL of the user's profile image.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "isTutor"
+      ]
+    },
+    "TutorProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TutorProfile",
+      "type": "object",
+      "description": "Represents the profile of a tutor, extending the base user profile.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the tutor profile."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:1 TutorProfile)"
+        },
+        "qualifications": {
+          "type": "string",
+          "description": "The qualifications of the tutor."
+        },
+        "experience": {
+          "type": "string",
+          "description": "The experience of the tutor."
+        },
+        "subjects": {
+          "type": "array",
+          "description": "The subjects taught by the tutor.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hourlyRate": {
+          "type": "number",
+          "description": "The hourly rate of the tutor."
+        },
+        "introductionVideoUrl": {
+          "type": "string",
+          "description": "URL of the tutor's introductory video.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "qualifications",
+        "experience",
+        "subjects",
+        "hourlyRate"
+      ]
+    },
+    "Session": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Session",
+      "type": "object",
+      "description": "Represents a tutoring session booked through the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the session."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to UserProfile (student). (Relationship: UserProfile 1:N Session)"
+        },
+        "tutorProfileId": {
+          "type": "string",
+          "description": "Reference to TutorProfile. (Relationship: TutorProfile 1:N Session)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The start time of the session.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The end time of the session.",
+          "format": "date-time"
+        },
+        "subject": {
+          "type": "string",
+          "description": "The subject of the tutoring session."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the session (e.g., booked, completed, cancelled)."
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "tutorProfileId",
+        "startTime",
+        "endTime",
+        "subject",
+        "status"
+      ]
+    },
+    "Review": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Review",
+      "type": "object",
+      "description": "Represents a review given by a student for a tutor.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the review."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to UserProfile (student). (Relationship: UserProfile 1:N Review)"
+        },
+        "tutorProfileId": {
+          "type": "string",
+          "description": "Reference to TutorProfile. (Relationship: TutorProfile 1:N Review)"
+        },
+        "rating": {
+          "type": "number",
+          "description": "The rating given by the student (e.g., 1-5)."
+        },
+        "comment": {
+          "type": "string",
+          "description": "The comment provided by the student."
+        },
+        "date": {
+          "type": "string",
+          "description": "The date the review was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "tutorProfileId",
+        "rating",
+        "comment",
+        "date"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profiles. Path-based ownership ensures only the authenticated user can access their profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to their Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tutorProfiles/{tutorProfileId}",
+        "definition": {
+          "entityName": "TutorProfile",
+          "schema": {
+            "$ref": "#/backend/entities/TutorProfile"
+          },
+          "description": "Stores tutor profiles.  Accessible to all users for viewing, but create/update is restricted.",
+          "params": [
+            {
+              "name": "tutorProfileId",
+              "description": "The unique identifier of the tutor profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/sessions/{sessionId}",
+        "definition": {
+          "entityName": "Session",
+          "schema": {
+            "$ref": "#/backend/entities/Session"
+          },
+          "description": "Stores tutoring sessions associated with a user. Includes denormalized 'tutorProfileId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (student)."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier of the session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/reviews/{reviewId}",
+        "definition": {
+          "entityName": "Review",
+          "schema": {
+            "$ref": "#/backend/entities/Review"
+          },
+          "description": "Stores reviews given by a student for a tutor. Includes denormalized 'tutorProfileId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (student) who wrote the review."
+            },
+            {
+              "name": "reviewId",
+              "description": "The unique identifier of the review."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support user authentication and the core features of the TutorLink application, focusing on secure and scalable data management. User profiles and tutor-specific profiles are stored separately to allow for efficient querying and data management. Sessions and reviews are nested under user profiles to maintain clear ownership and simplify security rules.  The structure prioritizes authorization independence by avoiding `get()` calls in security rules. Path-based ownership is used to manage user profiles and associated data, enabling simple and efficient security rules based on `request.auth.uid`.  \n\nTo achieve Authorization Independence (CRITICAL) via Denormalization, the tutorProfileId is present in Session and Review documents so we don't need to query the TutorProfile to validate it. The studentId is present as well to achieve the same effect.\n\nThe structure supports the required QAPs (Rules are not Filters) by segregating data based on ownership and access needs. For instance, user profiles are stored under `/users/{userId}` ensuring only the authenticated user can access their profile."
+  }
+}
